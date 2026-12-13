@@ -36,8 +36,14 @@ def valid_link(value):
         return False
     u = urlsplit(value)
     host = u.hostname or ''
-    return (u.scheme == 'https' and '.' in host and not u.username and not u.password
-            and not u.query and not u.fragment and not host.endswith(('.invalid', '.test', '.local'))
+    # Review links use DNS names only. A reviewer still verifies public reachability.
+    labels = host.split('.')
+    if len(labels) < 2 or len(host) > 253 or not re.fullmatch('[a-z]{2,63}', labels[-1]):
+        return False
+    if not all(re.fullmatch('[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?', l) for l in labels):
+        return False
+    return (u.scheme == 'https' and u.netloc.lower() == host
+            and not u.query and not u.fragment and not host.endswith(('.invalid', '.test', '.local', '.internal', '.localhost', '.example'))
             and host not in ('example.com', 'example.org', 'example.net', '127.0.0.1'))
 
 
@@ -107,6 +113,9 @@ def build(out, evidence=None):
                                  ' using OAuth only after onboarding. Current callbacks are restricted to Hyperagent. Public or synthetic data only.\n').encode()}
     }
     out.mkdir(exist_ok=True, parents=True)
+    expected = {f'{channel}-{version}.zip' for channel in files}
+    stale = sorted(p.name for p in out.iterdir() if p.suffix.lower() == '.zip' and p.name not in expected)
+    required(not stale, 'archive existing dist before building a new version: ' + ', '.join(stale))
     artifacts = {}
     for channel, extra in files.items():
         dest = out / f'{channel}-{version}.zip'

@@ -50,6 +50,19 @@ class BuildTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 r.build(self.out, {'supportURL': value})
 
+    def test_require_dns_names(self):
+        for host in ('127.0.0.2', '192.168.1.1', '10.0.0.1', '[::1]', 'app.localhost',
+                     'example.internal', '127.1', 'app.local', 'app.invalid'):
+            self.assertFalse(r.valid_link('https://' + host + '/support'))
+
+    def test_stale_version_is_preserved_and_rejected(self):
+        stale = self.out / 'openai-0.0.9.zip'
+        stale.write_bytes(b'previous build')
+        with self.assertRaisesRegex(ValueError, 'archive existing dist'):
+            r.build(self.out)
+        self.assertEqual(stale.read_bytes(), b'previous build')
+        self.assertFalse((self.out / 'inventory.json').exists())
+
     def test_review_is_bound_to_build(self):
         sample = {key: 'fixture-123' for key in r.CHECKS}
         sample.update({k: 'https://summitcognitive.ai/' + k for k in r.LINKS})

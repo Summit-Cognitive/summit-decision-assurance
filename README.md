@@ -30,9 +30,9 @@ For GitHub Copilot CLI and Grok Build, extract the portable ZIP at a plugin root
 
 ## Check a release
 
-1. Update VERSION using a three-part numeric version and review the changes against the previous release.
+1. Move any previous dist directory into the release archive first. Update VERSION using a three-part numeric version and review the changes against the previous release.
 2. Test the four packages in clean clients. Connect through OAuth and check the exact tool inventory before using synthetic examples. Record the review prompts in review.json and the observed outcomes separately.
-3. Run `python3 release.py --review evidence.json` with the fields documented in evidence.example.json. Keep internal evidence outside version control. Supply public URLs only. For each non-URL check enter the ID of the relevant review record. Run once with the final URLs to get inventory_sha256, then bind the reviewed inventory by recording its digest and running again. The candidate manifest omits missing policy links to avoid substituting unrelated terms.
+3. Run `python3 release.py --review evidence.json` with the fields documented in evidence.example.json. Keep internal evidence outside version control. Supply public HTTPS links with DNS names only. Manually check destination content and external reachability. For each non-URL check enter the ID of the relevant review record. Run once with the final URLs to get inventory_sha256, then bind the reviewed inventory by recording its digest and running again. The candidate manifest omits missing policy links to avoid substituting unrelated terms.
 4. Confirm the SHA-256 inventory against the reviewed build. A successful check only confirms local evidence fields. Verify the supporting records, vendor scans, account ownership and release decision separately.
 
 For a rollback, pause distribution in each affected portal and restore the last reviewed version where supported. Retest the remote service even when only server code changed. Publish a new version for immutable registry entries.
