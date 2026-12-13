@@ -21,3 +21,39 @@ jobs:
           name: summit-decision-assurance-candidates
           path: dist/
           if-no-files-found: error
+  client-install:
+    needs: candidates
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - client: codex
+            package: '@openai/codex@0.177.4'
+          - client: claude
+            package: '@anthropic-ai/claude-code@2.1.346'
+          - client: gemini
+            package: '@google/gemini-cli@0.73.0'
+          - client: copilot
+            package: '@github/copilot@1.0.125'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: summit-decision-assurance-candidates
+          path: dist
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install pinned client on ephemeral runner
+        run: npm install --global --no-fund --no-audit '${{ matrix.package }}'
+      - name: Check packaged Decision Brief in a temporary home
+        run: python3 client_check.py "${{ matrix.client }}" --output "${{ matrix.client }}.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: decision-brief-${{ matrix.client }}-evidence
+          path: ${{ matrix.client }}.json
+          if-no-files-found: error

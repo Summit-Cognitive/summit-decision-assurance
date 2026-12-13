@@ -1,0 +1,123 @@
+"""Exercise one Decision Brief archive in a fresh client home. No prompts or inference."""
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import tempfile
+import zipfile
+
+NAME = "summit-decision-brief"
+CATALOG = "summit-cognitive"
+PACKAGES = {"codex": "summit-catalog", "claude": "brief-claude",
+            "gemini": "brief-gemini", "copilot": "brief-openai"}
+
+
+def require(ok, message):
+    if not ok:
+        raise ValueError(message)
+
+
+def unpack(client, source, target):
+    record = json.loads((source / "inventory.json").read_text())
+    require(record["name"] == NAME, "wrong plugin")
+    name = PACKAGES[client] + "-" + record["version"] + ".zip"
+    require(Path(name).name == name, "invalid archive name")
+    archive = source / name
+    expected = record["sha256"][name]
+    require(hashlib.sha256(archive.read_bytes()).hexdigest() == expected, "archive changed")
+    skills = {"skills/" + s + "/SKILL.md" for s in
+              ("frame-decision", "map-evidence", "compare-revisions")}
+    portable = skills | {"plugin.json", "assets/icon.svg"}
+    claude = skills | {".claude-plugin/plugin.json"}
+    allowed = {
+        "codex": {"plugins/" + NAME + "/" + p for p in portable | claude}
+                 | {".agents/plugins/marketplace.json", ".claude-plugin/marketplace.json"},
+        "copilot": portable, "claude": claude, "gemini": skills | {"gemini-extension.json"}
+    }
+    with zipfile.ZipFile(archive) as z:
+        require(len(z.namelist()) == len(allowed[client]) and
+                set(z.namelist()) == allowed[client], "unexpected archive layout")
+        for path in z.namelist():
+            if path.endswith(".json"):
+                data = json.loads(z.read(path))
+                if path.endswith("marketplace.json"):
+                    require(data["name"] == CATALOG and len(data["plugins"]) == 1, "bad catalog")
+                    entry = data["plugins"][0]
+                    pointer = entry["source"]
+                    if isinstance(pointer, dict):
+                        require(pointer["source"] == "local", "expected local package")
+                        pointer = pointer["path"]
+                    require(pointer == "./plugins/" + NAME and entry["name"] == NAME, "wrong catalog path")
+                else:
+                    require(data["name"] == NAME and data["version"] == record["version"], path)
+                    require(set(data) <= {"name", "version", "description", "author", "$schema",
+                                          "extensions"}, "unexpected manifest field")
+        z.extractall(target)
+    return {"client": client, "package": name, "sha256": expected, "steps": []}
+
+
+def exercise(client, source, output):
+    with tempfile.TemporaryDirectory() as tmp:
+        work = Path(tmp)
+        root = work / "plugin"
+        result = unpack(client, source, root)
+        binary = shutil.which(client)
+        require(binary, f"{client} is not installed")
+        env = {"PATH": os.environ["PATH"], "HOME": tmp, "CODEX_HOME": str(work / ".codex"),
+               "CI": "true", "NO_COLOR": "1", "LANG": "C.UTF-8"}
+        (work / ".codex").mkdir()
+
+        def run(*args):
+            proc = subprocess.run([binary, *args], cwd=work, env=env, text=True,
+                                  stdin=subprocess.DEVNULL, capture_output=True, timeout=90)
+            print(client, *args, "exit", proc.returncode, flush=True)
+            if proc.returncode:
+                raise RuntimeError((proc.stdout + proc.stderr)[-1200:])
+            result["steps"].append(" ".join(args).replace(str(root), "<plugin>"))
+            return proc.stdout
+
+        result["client_version"] = run("--version").strip()[:150]
+        if client == "codex":
+            full = NAME + "@" + CATALOG
+            run("plugin", "marketplace", "add", str(root), "--json")
+            run("plugin", "add", full, "--json")
+            installed = json.loads(run("plugin", "list", "--marketplace", CATALOG, "--json"))
+            require(any(x["pluginId"] == full and x["installed"] and x["enabled"]
+                        for x in installed["installed"]), "Codex plugin inactive")
+            run("plugin", "remove", full, "--json")
+            run("plugin", "marketplace", "remove", CATALOG, "--json")
+        elif client == "claude":
+            run("plugin", "validate", str(root))
+            market = work / "catalog"
+            (market / ".claude-plugin").mkdir(parents=True)
+            (market / "plugins").mkdir()
+            shutil.copytree(root, market / "plugins" / NAME)
+            spec = {"name": CATALOG, "owner": {"name": "Summit Cognitive"},
+                    "plugins": [{"name": NAME, "source": "./plugins/" + NAME}]}
+            (market / ".claude-plugin/marketplace.json").write_text(json.dumps(spec))
+            run("plugin", "marketplace", "add", str(market))
+            run("plugin", "install", NAME + "@" + CATALOG)
+            require(NAME in run("plugin", "list"), "Claude plugin missing")
+            run("plugin", "uninstall", NAME + "@" + CATALOG)
+        elif client == "copilot":
+            run("plugin", "install", "./plugin")
+            require(NAME in run("plugin", "list"), "Copilot plugin missing")
+            run("plugin", "uninstall", NAME)
+        elif client == "gemini":
+            run("extensions", "install", str(root), "--consent", "--skip-settings")
+            require(NAME in run("extensions", "list"), "Gemini extension missing")
+            run("extensions", "uninstall", NAME)
+        result["scope"] = "Local install, listing and removal only. No model request or store submission."
+        output.write_text(json.dumps(result, indent=2) + "\n")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("client", choices=sorted(PACKAGES))
+    parser.add_argument("--source", type=Path, default=Path("dist/brief"))
+    parser.add_argument("--output", type=Path, required=True)
+    args = parser.parse_args()
+    exercise(args.client, args.source, args.output)
