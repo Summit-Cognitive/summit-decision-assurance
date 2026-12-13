@@ -36,3 +36,24 @@ For GitHub Copilot CLI and Grok Build, extract the portable ZIP at a plugin root
 4. Confirm the SHA-256 inventory against the reviewed build. A successful check only confirms local evidence fields. Verify the supporting records, vendor scans, account ownership and release decision separately.
 
 For a rollback, pause distribution in each affected portal and restore the last reviewed version where supported. Retest the remote service even when only server code changed. Publish a new version for immutable registry entries.
+
+## Summit Decision Brief
+
+Decision Brief is a separate product for work from supplied notes. It does not contact Summit, call MCP tools, run scripts or require a Summit login. The host still processes the conversation. Keep sensitive material out of examples. Decision Brief does not verify signed receipts or approve actions.
+
+Run `python3 brief_release.py` to create the separate archives and inventory in `dist/brief/`. Only the brief is included in the two repository catalogs. The hosted service requires separate onboarding. For the ChatGPT plugin portal, use the brief-openai archive only as a distinct product.
+
+### Try the catalog
+
+From the repository root, or from an extracted summit-catalog ZIP, use the following commands in Codex CLI.
+
+```sh
+codex plugin marketplace add "$PWD"
+codex plugin add summit-decision-brief@summit-cognitive
+```
+
+For Claude Code use `claude plugin marketplace add .` followed by `claude plugin install summit-decision-brief@summit-cognitive`. Verify client compatibility before public distribution.
+
+Try “Compare these decision revisions. A authorizes 10 pilot seats through Friday with a stop condition. B proposes 100 seats indefinitely and removes that condition.” Look for separate findings about scope, duration and the missing condition. Approval stays with A.
+
+Remove the plugin with `codex plugin remove summit-decision-brief@summit-cognitive` or `claude plugin uninstall summit-decision-brief@summit-cognitive`. Remove the catalog separately if no longer needed.

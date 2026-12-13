@@ -1,0 +1,20 @@
+{
+  "name": "summit-cognitive",
+  "interface": {
+    "displayName": "Summit Cognitive"
+  },
+  "plugins": [
+    {
+      "name": "summit-decision-brief",
+      "source": {
+        "source": "local",
+        "path": "./plugins/summit-decision-brief"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

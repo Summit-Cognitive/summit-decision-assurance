@@ -15,6 +15,7 @@ jobs:
           persist-credentials: false
       - run: python3 -m unittest -v
       - run: python3 release.py
+      - run: python3 brief_release.py
       - uses: actions/upload-artifact@v4
         with:
           name: summit-decision-assurance-candidates
