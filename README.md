@@ -57,3 +57,9 @@ For Claude Code use `claude plugin marketplace add .` followed by `claude plugin
 Try “Compare these decision revisions. A authorizes 10 pilot seats through Friday with a stop condition. B proposes 100 seats indefinitely and removes that condition.” Look for separate findings about scope, duration and the missing condition. Approval stays with A.
 
 Remove the plugin with `codex plugin remove summit-decision-brief@summit-cognitive` or `claude plugin uninstall summit-decision-brief@summit-cognitive`. Remove the catalog separately if no longer needed.
+
+## Check the packaged clients
+
+The CI matrix tests Codex, Claude Code, GitHub Copilot CLI and Gemini CLI. Each runner installs its pinned CLI, reads the same build artifact, verifies the selected archive and uses a temporary client home. A passing run records the archive digest, actual client version and completed steps. These checks cover installation, listing and removal. They never submit a model request or publish a listing.
+
+To reproduce one check with the relevant CLI on PATH, build the brief first and run `python3 client_check.py codex --output /tmp/brief-codex.json`. Substitute claude, copilot or gemini as needed. Gemini requires folder trust. The test accepts only the exact reviewed archive, with a three-field manifest and three Markdown files, inside its disposable home. After any change, review that content before updating REVIEWED_GEMINI in client_check.py.

@@ -10,6 +10,8 @@ import tempfile
 import zipfile
 
 NAME = "summit-decision-brief"
+# Reinspect the four files before changing this digest. Do not trust arbitrary build outputs.
+REVIEWED_GEMINI = "9fb2768696f03b070b7b7fd9b16f48089722e4289a8ab5cc8073be7decd5fdca"
 CATALOG = "summit-cognitive"
 PACKAGES = {"codex": "summit-catalog", "claude": "brief-claude",
             "gemini": "brief-gemini", "copilot": "brief-openai"}
@@ -28,6 +30,8 @@ def unpack(client, source, target):
     archive = source / name
     expected = record["sha256"][name]
     require(hashlib.sha256(archive.read_bytes()).hexdigest() == expected, "archive changed")
+    if client == "gemini":
+        require(expected == REVIEWED_GEMINI, "Gemini package needs a fresh content review")
     skills = {"skills/" + s + "/SKILL.md" for s in
               ("frame-decision", "map-evidence", "compare-revisions")}
     portable = skills | {"plugin.json", "assets/icon.svg"}
@@ -70,9 +74,10 @@ def exercise(client, source, output):
                "CI": "true", "NO_COLOR": "1", "LANG": "C.UTF-8"}
         (work / ".codex").mkdir()
 
-        def run(*args):
+        def run(*args, reply=None):
             proc = subprocess.run([binary, *args], cwd=work, env=env, text=True,
-                                  stdin=subprocess.DEVNULL, capture_output=True, timeout=90)
+                                  input=reply, stdin=subprocess.DEVNULL if reply is None else None,
+                                  capture_output=True, timeout=90)
             print(client, *args, "exit", proc.returncode, flush=True)
             if proc.returncode:
                 raise RuntimeError((proc.stdout + proc.stderr)[-1200:])
@@ -107,7 +112,8 @@ def exercise(client, source, output):
             require(NAME in run("plugin", "list"), "Copilot plugin missing")
             run("plugin", "uninstall", NAME)
         elif client == "gemini":
-            run("extensions", "install", str(root), "--consent", "--skip-settings")
+            # Accept only the reviewed temporary extension source in this fresh HOME.
+            run("extensions", "install", str(root), "--consent", "--skip-settings", reply="y\n")
             require(NAME in run("extensions", "list"), "Gemini extension missing")
             run("extensions", "uninstall", NAME)
         result["scope"] = "Local install, listing and removal only. No model request or store submission."
