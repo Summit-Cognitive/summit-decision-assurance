@@ -61,6 +61,26 @@ def package(files, target):
                 json.loads(z.read(name))
 
 
+def validate_listing(listing):
+    ui = listing['extensions']['com.openai']['interface']
+    for field, limit in [('displayName', 30), ('shortDescription', 30), ('longDescription', 4000),
+                         ('developerName', 80), ('category', 120)]:
+        value = ui.get(field)
+        required(isinstance(value, str) and value.strip() and len(value) <= limit, field)
+    prompts = ui.get('defaultPrompt', [])
+    required(isinstance(prompts, list) and 1 <= len(prompts) <= 3 and
+             all(isinstance(s, str) and s.strip() and len(s) <= 128 and '@' not in s for s in prompts)
+             and len({s.strip().casefold() for s in prompts}) == len(prompts), 'defaultPrompt')
+    caps = ui.get('capabilities', [])
+    required(isinstance(caps, list) and len(caps) <= 20 and
+             all(isinstance(s, str) and s.strip() and len(s) <= 120 for s in caps), 'capabilities')
+    for key in ('websiteURL', 'privacyPolicyURL', 'termsOfServiceURL', 'supportURL'):
+        if key in ui:
+            required(valid_link(ui[key]) and len(ui[key]) <= 1024, key)
+    for key in ('logo', 'composerIcon'):
+        required(ui[key] == './assets/icon.svg', key)
+
+
 def build(out, evidence=None):
     evidence = {} if evidence is None else evidence
     version = (ROOT / 'VERSION').read_text().strip()
@@ -80,6 +100,7 @@ def build(out, evidence=None):
         if evidence.get(key):
             required(valid_link(evidence[key]), 'invalid link for ' + key)
             section[key] = evidence[key]
+    validate_listing(listing)
     common = {}
     guard = ('## Public connection\n\nThe hosted preview requires an approved Hyperagent callback and operator consent. '
              'If this client lacks an approved connection, stop and request onboarding. '

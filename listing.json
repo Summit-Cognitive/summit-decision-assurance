@@ -10,8 +10,8 @@
     "com.openai": {
       "interface": {
         "displayName": "Summit Decision Assurance",
-        "shortDescription": "Check decision drafts and evidence gaps",
-        "longDescription": "Check public or synthetic receipt drafts and find missing sources, limitations and human review declarations. Read-only checks cannot establish source truth, signature validity, policy compliance or legal admissibility.",
+        "shortDescription": "Find gaps in decision records",
+        "longDescription": "Check public or synthetic receipt drafts and find missing sources, limitations and human review declarations. This preview requires approved Hyperagent access and operator consent. Read-only checks cannot establish source truth, signature validity, policy compliance or legal admissibility.",
         "developerName": "Summit Cognitive",
         "category": "Developer Tools",
         "capabilities": [

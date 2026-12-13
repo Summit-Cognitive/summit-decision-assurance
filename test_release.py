@@ -12,6 +12,23 @@ class BuildTests(unittest.TestCase):
         self.addCleanup(temp.cleanup)
         self.out = Path(temp.name)
 
+    def test_listing_limits(self):
+        listing = json.loads((r.ROOT / 'listing.json').read_text())
+        ui = listing['extensions']['com.openai']['interface']
+        for key, value in [('shortDescription', 'a'*31), ('displayName', 'a'*31),
+                           ('defaultPrompt', ['One', 'one']), ('defaultPrompt', ['x'*129]),
+                           ('defaultPrompt', ['@mention']), ('capabilities', ['x'*121]),
+                           ('supportURL', 'https://summitcognitive.ai/' + 'a'*1024)]:
+            with self.subTest(key=key):
+                original = ui.copy()
+                ui[key] = value
+                with self.assertRaisesRegex(ValueError, key):
+                    r.validate_listing(listing)
+                ui.clear()
+                ui.update(original)
+        ui['shortDescription'] = 'x'*30
+        r.validate_listing(listing)
+
     def test_reproducible(self):
         first = r.build(self.out)
         self.assertEqual(first, r.build(self.out / 'next'))
