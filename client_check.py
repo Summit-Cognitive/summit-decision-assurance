@@ -63,11 +63,11 @@ def unpack(client, source, target):
     return {"client": client, "package": name, "sha256": expected, "steps": []}
 
 
-def exercise(client, source, output):
+def exercise(client, source, output, *, name=NAME, loader=unpack, shared_check=True):
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp)
         root = work / "plugin"
-        result = unpack(client, source, root)
+        result = loader(client, source, root)
         binary = shutil.which(client)
         require(binary, f"{client} is not installed")
         env = {"PATH": os.environ["PATH"], "HOME": tmp, "CODEX_HOME": str(work / ".codex"),
@@ -91,44 +91,48 @@ def exercise(client, source, output):
 
         result["client_version"] = run("--version").strip()[:150]
         if client == "codex":
-            full = NAME + "@" + CATALOG
+            full = name + "@" + CATALOG
             run("plugin", "marketplace", "add", str(root), "--json")
             run("plugin", "add", full, "--json")
             installed = json.loads(run("plugin", "list", "--marketplace", CATALOG, "--json"))
             require(any(x["pluginId"] == full and x["installed"] and x["enabled"]
                         for x in installed["installed"]), "Codex plugin inactive")
             run("plugin", "remove", full, "--json")
+            after = json.loads(run("plugin", "list", "--marketplace", CATALOG, "--json"))
+            require(not any(x["pluginId"] == full and x["installed"] for x in after["installed"]), "still installed")
             run("plugin", "marketplace", "remove", CATALOG, "--json")
         elif client == "claude":
             run("plugin", "validate", str(root))
             market = work / "catalog"
             (market / ".claude-plugin").mkdir(parents=True)
             (market / "plugins").mkdir()
-            shutil.copytree(root, market / "plugins" / NAME)
+            shutil.copytree(root, market / "plugins" / name)
             spec = {"name": CATALOG, "owner": {"name": "Summit Cognitive"},
-                    "plugins": [{"name": NAME, "source": "./plugins/" + NAME}]}
+                    "plugins": [{"name": name, "source": "./plugins/" + name}]}
             (market / ".claude-plugin/marketplace.json").write_text(json.dumps(spec))
             run("plugin", "marketplace", "add", str(market))
-            run("plugin", "install", NAME + "@" + CATALOG)
-            require(NAME in run("plugin", "list"), "Claude plugin missing")
-            run("plugin", "uninstall", NAME + "@" + CATALOG)
+            run("plugin", "install", name + "@" + CATALOG)
+            require(name in run("plugin", "list"), "Claude plugin missing")
+            run("plugin", "uninstall", name + "@" + CATALOG)
         elif client == "copilot":
             run("plugin", "install", "./plugin")
-            require(NAME in run("plugin", "list"), "Copilot plugin missing")
-            run("plugin", "uninstall", NAME)
+            require(name in run("plugin", "list"), "Copilot plugin missing")
+            run("plugin", "uninstall", name)
         elif client == "gemini":
             # Accept only the reviewed temporary extension source in this fresh HOME.
             run("extensions", "install", str(root), "--consent", "--skip-settings", reply="y\n")
-            require(NAME in run("extensions", "list"), "Gemini extension missing")
-            installed = work / ".gemini" / "extensions" / NAME
+            require(name in run("extensions", "list"), "Gemini extension missing")
+            installed = work / ".gemini" / "extensions" / name
             for src in root.rglob("*"):
                 if src.is_file():
                     copy = installed / src.relative_to(root)
                     require(copy.is_file() and copy.read_bytes() == src.read_bytes(),
                             f"Gemini file mismatch: {src.relative_to(root)}")
-            run("extensions", "uninstall", NAME)
+            run("extensions", "uninstall", name)
             require(not installed.exists(), "Gemini extension remains after uninstall")
         if client in ("claude", "copilot"):
+            require(name not in run("plugin", "list"), "still installed")
+        if shared_check and client in ("claude", "copilot"):
             # Exercise the shared catalog as well as the vendor-specific package.
             shared = work / "shared"
             catalog_info = unpack("codex", source, shared)
@@ -136,9 +140,9 @@ def exercise(client, source, output):
             if client == "claude":
                 run("plugin", "marketplace", "remove", CATALOG)
             run("plugin", "marketplace", "add", str(shared))
-            run("plugin", "install", NAME + "@" + CATALOG)
-            require(NAME in run("plugin", "list"), "catalog plugin missing")
-            run("plugin", "uninstall", NAME + "@" + CATALOG if client == "claude" else NAME)
+            run("plugin", "install", name + "@" + CATALOG)
+            require(name in run("plugin", "list"), "catalog plugin missing")
+            run("plugin", "uninstall", name + "@" + CATALOG if client == "claude" else name)
         result["scope"] = "Local install, listing and removal only. No model request or store submission."
         output.write_text(json.dumps(result, indent=2) + "\n")
 

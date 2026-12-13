@@ -16,6 +16,7 @@ jobs:
       - run: python3 -m unittest -v
       - run: python3 release.py
       - run: python3 brief_release.py
+      - run: python3 evaluate.py
       - uses: actions/upload-artifact@v4
         with:
           name: summit-decision-assurance-candidates
@@ -56,4 +57,11 @@ jobs:
         with:
           name: decision-brief-${{ matrix.client }}-evidence
           path: ${{ matrix.client }}.json
+          if-no-files-found: error
+      - name: Check pinned Decision Assurance in a separate profile
+        run: python3 hosted_check.py "${{ matrix.client }}" --output "hosted-${{ matrix.client }}.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: decision-assurance-${{ matrix.client }}-evidence
+          path: hosted-${{ matrix.client }}.json
           if-no-files-found: error
