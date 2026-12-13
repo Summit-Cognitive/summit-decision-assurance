@@ -82,6 +82,11 @@ def exercise(client, source, output):
             if proc.returncode:
                 raise RuntimeError((proc.stdout + proc.stderr)[-1200:])
             result["steps"].append(" ".join(args).replace(str(root), "<plugin>"))
+            if client == "gemini" and args[0] == "extensions":
+                # Some releases send human-readable listings to stderr.
+                listing = proc.stdout + "\n" + proc.stderr
+                print(listing[-1200:], flush=True)
+                return listing
             return proc.stdout
 
         result["client_version"] = run("--version").strip()[:150]
@@ -115,7 +120,25 @@ def exercise(client, source, output):
             # Accept only the reviewed temporary extension source in this fresh HOME.
             run("extensions", "install", str(root), "--consent", "--skip-settings", reply="y\n")
             require(NAME in run("extensions", "list"), "Gemini extension missing")
+            installed = work / ".gemini" / "extensions" / NAME
+            for src in root.rglob("*"):
+                if src.is_file():
+                    copy = installed / src.relative_to(root)
+                    require(copy.is_file() and copy.read_bytes() == src.read_bytes(),
+                            f"Gemini file mismatch: {src.relative_to(root)}")
             run("extensions", "uninstall", NAME)
+            require(not installed.exists(), "Gemini extension remains after uninstall")
+        if client in ("claude", "copilot"):
+            # Exercise the shared catalog as well as the vendor-specific package.
+            shared = work / "shared"
+            catalog_info = unpack("codex", source, shared)
+            result["catalog_sha256"] = catalog_info["sha256"]
+            if client == "claude":
+                run("plugin", "marketplace", "remove", CATALOG)
+            run("plugin", "marketplace", "add", str(shared))
+            run("plugin", "install", NAME + "@" + CATALOG)
+            require(NAME in run("plugin", "list"), "catalog plugin missing")
+            run("plugin", "uninstall", NAME + "@" + CATALOG if client == "claude" else NAME)
         result["scope"] = "Local install, listing and removal only. No model request or store submission."
         output.write_text(json.dumps(result, indent=2) + "\n")
 
