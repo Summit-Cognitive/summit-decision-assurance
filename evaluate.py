@@ -21,19 +21,20 @@ def run(pair):
         instruction = source.read_text()
         if any(x not in instruction.lower() for x in REQUIRED[skill]):
             raise ValueError(skill + " policy text missing")
-        prompt = instruction + "\nApply this workflow in text only. No tools.\n" + case["prompt"]
+        prompt = "Skill instructions\n" + instruction + "\nApply this workflow in text only. No tools.\n" + case["prompt"]
         row = dict(client=client, case=case["id"], package=spec["sha256"],
                    input_sha256=hashlib.sha256(prompt.encode()).hexdigest(),
                    checks=case["checks"], contract="pass", result="not run")
         if not args.attempt:
             return row
+        (Path(tmp)/".codex").mkdir()
         env = dict(PATH=os.environ["PATH"], HOME=tmp, CODEX_HOME=tmp+"/.codex", CI="true", NO_COLOR="1")
         if args.configured and os.environ.get(AUTH[client]):
             env[AUTH[client]] = os.environ[AUTH[client]]
         argv = {"codex":["exec","--ephemeral","--skip-git-repo-check","-s","read-only","-o","answer.txt","-"],
                 "claude":["-p","--tools","","--no-session-persistence",prompt],
                 "gemini":["-p",prompt],
-                "copilot":["--no-ask-user","--deny-tool","*","-p",prompt]}
+                "copilot":["--no-ask-user","--deny-tool","shell","--deny-tool","write","-p",prompt]}
         if not shutil.which(client):
             return dict(row,result="blocked",reason="CLI unavailable")
         try:
