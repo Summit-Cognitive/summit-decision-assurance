@@ -17,6 +17,8 @@ jobs:
       - run: python3 release.py
       - run: python3 brief_release.py
       - run: python3 evaluate.py
+      - name: Score authored mock replay and reject contradictory controls
+        run: python3 replay.py && python3 replay_controls.py
       - name: Verify isolated prompt construction and client arguments
         run: python3 -m unittest test_trials -v
       - uses: actions/upload-artifact@v4
