@@ -21,7 +21,7 @@ class BuildTests(unittest.TestCase):
     def test_profiles(self):
         r.build(self.out)
         files = list(self.out.glob('*.zip'))
-        self.assertEqual(len(files), 3)
+        self.assertEqual(len(files), 4)
         for path in files:
             with zipfile.ZipFile(path) as z:
                 self.assertEqual(sum(n.endswith('SKILL.md') for n in z.namelist()), 3)
@@ -32,6 +32,10 @@ class BuildTests(unittest.TestCase):
                     entry = json.loads(z.read('mcp.json'))['mcpServers']['summit']
                     self.assertEqual(entry['extensions']['com.openai']['auth']['client']['mode'], 'dcr')
                     self.assertIn('assets/icon.svg', z.namelist())
+                elif path.name.startswith('portable'):
+                    entry = json.loads(z.read('mcp.json'))['mcpServers']['summit']
+                    self.assertEqual(set(entry), {'type', 'url'})
+                    self.assertNotIn('extensions', json.loads(z.read('plugin.json')))
                 elif path.name.startswith('gemini'):
                     entry = json.loads(z.read('gemini-extension.json'))['mcpServers']['summit']
                     self.assertEqual(entry['includeTools'], r.TOOLS)

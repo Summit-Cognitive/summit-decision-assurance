@@ -22,11 +22,13 @@ Run `python3 release.py` with Python 3.11 or newer. The build uses only the stan
 
 The source of the three skills is `skills/`. Each candidate adds a public profile check. For Gemini CLI, extract the Gemini archive into a dedicated extension root before testing. For Claude Code, load the extracted Claude directory as a plugin. For ChatGPT and Codex, use the OpenAI ZIP with the remote MCP server included from the first upload.
 
+For GitHub Copilot CLI and Grok Build, extract the portable ZIP at a plugin root. The portable MCP manifest follows Agent Plugins 1.0.0. The OpenAI package includes the extra server authentication metadata required by its submission portal. Keep them separate. Test OAuth in every target client. A build alone does not establish compatibility.
+
 ## Check a release
 
 1. Update VERSION using a three-part numeric version and review the changes against the previous release.
-2. Test the three packages in clean clients. Connect through OAuth and check the exact tool inventory before using synthetic examples. Record the review prompts in review.json and the observed outcomes separately.
-3. Run `python3 release.py --review evidence.json` with the fields documented in evidence.example.json. Keep internal evidence outside version control. Supply public URLs only. The candidate manifest omits missing policy links to avoid substituting unrelated terms.
+2. Test the four packages in clean clients. Connect through OAuth and check the exact tool inventory before using synthetic examples. Record the review prompts in review.json and the observed outcomes separately.
+3. Run `python3 release.py --review evidence.json` with the fields documented in evidence.example.json. Keep internal evidence outside version control. Supply public URLs only. For each non-URL check enter the ID of the relevant review record. Run once with the final URLs to get inventory_sha256, then bind the reviewed inventory by recording its digest and running again. The candidate manifest omits missing policy links to avoid substituting unrelated terms.
 4. Confirm the SHA-256 inventory against the reviewed build. A successful check only confirms local evidence fields. Verify the supporting records, vendor scans, account ownership and release decision separately.
 
 For a rollback, pause distribution in each affected portal and restore the last reviewed version where supported. Retest the remote service even when only server code changed. Publish a new version for immutable registry entries.

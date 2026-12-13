@@ -92,7 +92,11 @@ def build(out, evidence=None):
            'mcpServers': {'summit': remote}}
     gemini = dict(base, mcpServers={'summit': {'httpUrl': URL, 'includeTools': TOOLS}})
     claude = {'mcpServers': {'summit': {'type': 'http', 'url': URL}}}
+    portable = {k: v for k, v in listing.items() if k != 'extensions'}
+    portable_mcp = {'$schema': mcp['$schema'], 'mcpServers': {
+        'summit': {'type': 'streamable-http', 'url': URL}}}
     files = {
+        'portable': {'plugin.json': encode(portable), 'mcp.json': encode(portable_mcp)},
         'openai': {'plugin.json': encode(listing), 'mcp.json': encode(mcp),
                    'assets/icon.svg': (ROOT / 'assets/icon.svg').read_bytes()},
         'claude': {'.claude-plugin/plugin.json': encode(base), '.mcp.json': encode(claude)},
