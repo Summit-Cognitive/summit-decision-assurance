@@ -28,6 +28,7 @@ class BuildTests(unittest.TestCase):
                 for name in z.namelist():
                     if name.endswith('SKILL.md'):
                         self.assertIn(b'public-read-only-v1', z.read(name))
+                        self.assertIn(b'approved Hyperagent callback', z.read(name))
                 if path.name.startswith('openai'):
                     entry = json.loads(z.read('mcp.json'))['mcpServers']['summit']
                     self.assertEqual(entry['extensions']['com.openai']['auth']['client']['mode'], 'dcr')

@@ -4,6 +4,10 @@ Public-safe agent skills for using Summit Cognitive's read-only Decision Assuran
 
 The service checks receipt structure and claim/source declarations. It cannot establish source truth, verify signatures, certify compliance or replace human judgment.
 
+## Connection availability
+
+The hosted preview is limited to approved Hyperagent callbacks and requires operator consent. Other clients need onboarding before connection. See [data handling and access](https://summitcognitive.ai/security/). For another client, contact [Summit support](mailto:brian@summitcognitive.ai) with the product name and its public documentation. Do not send keys or personal data. Installing skills alone does not grant access.
+
 ## Install
 
 ```sh
