@@ -10,7 +10,7 @@ jobs:
   candidates:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
       - run: python3 -m unittest -v
@@ -21,7 +21,7 @@ jobs:
         run: python3 replay.py && python3 replay_controls.py
       - name: Verify isolated prompt construction and client arguments
         run: python3 -m unittest test_trials -v
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: summit-decision-assurance-candidates
           path: dist/
@@ -43,28 +43,28 @@ jobs:
           - client: copilot
             package: '@github/copilot@1.0.125'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with:
           name: summit-decision-assurance-candidates
           path: dist
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: '24'
       - name: Install pinned client on ephemeral runner
         run: npm install --global --no-fund --no-audit '${{ matrix.package }}'
       - name: Check packaged Decision Brief in a temporary home
         run: python3 client_check.py "${{ matrix.client }}" --output "${{ matrix.client }}.json"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: decision-brief-${{ matrix.client }}-evidence
           path: ${{ matrix.client }}.json
           if-no-files-found: error
       - name: Check pinned Decision Assurance in a separate profile
         run: python3 hosted_check.py "${{ matrix.client }}" --output "hosted-${{ matrix.client }}.json"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: decision-assurance-${{ matrix.client }}-evidence
           path: hosted-${{ matrix.client }}.json
