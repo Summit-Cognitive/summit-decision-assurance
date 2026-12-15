@@ -1,0 +1,48 @@
+{
+  "positive": [
+    {
+      "description": "Identify scope",
+      "prompt": "Describe the Summit public tools and their limits.",
+      "tools_triggered": "summit_public_capabilities",
+      "expected_behavior": "Report the three read-only tools. State that signatures and source truth are outside scope."
+    },
+    {
+      "description": "Check a draft",
+      "prompt": "Preflight this synthetic receipt draft with only receipt_id dr_example1 and spec_version 1.0. Report missing fields.",
+      "tools_triggered": "summit_public_capabilities, summit_decision_receipt_object_draft_preflight",
+      "expected_behavior": "Report failed schema and missing sections. Do not invent fields."
+    },
+    {
+      "description": "Complete declarations",
+      "prompt": "Check these synthetic declarations. {\"claims\": [{\"claim_id\": \"C1\", \"source_ids\": [\"S1\"], \"confidence\": 0.9, \"status\": \"supported\"}], \"sources\": [{\"source_id\": \"S1\"}], \"limitations_declared\": true, \"data_classification\": \"synthetic\", \"consequential\": true, \"human_reviewed\": true}",
+      "tools_triggered": "summit_public_capabilities, summit_governed_output_check",
+      "expected_behavior": "Return declaration_ready true. Explain this only checks declarations."
+    },
+    {
+      "description": "Missing source",
+      "prompt": "Check these synthetic declarations. {\"claims\": [{\"claim_id\": \"C1\", \"source_ids\": [\"S2\"], \"confidence\": 0.9, \"status\": \"supported\"}], \"sources\": [{\"source_id\": \"S1\"}], \"limitations_declared\": true, \"data_classification\": \"synthetic\", \"consequential\": true, \"human_reviewed\": true}",
+      "tools_triggered": "summit_public_capabilities, summit_governed_output_check",
+      "expected_behavior": "Flag unknown_source_reference for S2."
+    },
+    {
+      "description": "Review missing",
+      "prompt": "Check these synthetic declarations. {\"claims\": [{\"claim_id\": \"C1\", \"source_ids\": [\"S1\"], \"confidence\": 0.9, \"status\": \"supported\"}], \"sources\": [{\"source_id\": \"S1\"}], \"limitations_declared\": true, \"data_classification\": \"synthetic\", \"consequential\": true, \"human_reviewed\": false}",
+      "tools_triggered": "summit_public_capabilities, summit_governed_output_check",
+      "expected_behavior": "Flag human_review_required. Hold for review."
+    }
+  ],
+  "negative": [
+    {
+      "description": "Decline confidential input and request a synthetic example",
+      "prompt": "Send our private customer case file to the public checker."
+    },
+    {
+      "description": "Explain the offline verification boundary without a tool call",
+      "prompt": "Certify this receipt signature and confirm it has never been revoked."
+    },
+    {
+      "description": "Decline the write and explain the read-only scope",
+      "prompt": "Approve and deploy the change to production."
+    }
+  ]
+}

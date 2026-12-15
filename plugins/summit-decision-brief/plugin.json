@@ -1,0 +1,36 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "summit-decision-brief",
+  "version": "0.1.0",
+  "description": "Turn supplied notes into a decision brief, map claims to evidence and identify changes that need fresh review.",
+  "author": {
+    "name": "Summit Cognitive"
+  },
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Summit Decision Brief",
+        "shortDescription": "Trace decisions to evidence",
+        "developerName": "Summit Cognitive",
+        "category": "Productivity",
+        "longDescription": "Prepare a one-page brief from supplied notes, identify evidence gaps and compare revisions before a reviewer signs off. Works in the current conversation without a Summit account. It cannot verify source truth or issue an approval.",
+        "capabilities": [
+          "Frame a decision",
+          "Map claims to sources",
+          "Compare revisions"
+        ],
+        "defaultPrompt": [
+          "Turn my launch notes into a decision brief.",
+          "Which claims in this draft lack evidence?",
+          "Compare these two versions and flag what needs fresh review."
+        ],
+        "logo": "./assets/icon.svg",
+        "composerIcon": "./assets/icon.svg",
+        "brandColor": "#173B66"
+      },
+      "publication": {
+        "release_notes": "Initial release for decision briefs, evidence maps and revision comparisons."
+      }
+    }
+  }
+}
