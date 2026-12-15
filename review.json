@@ -8,7 +8,7 @@
     },
     {
       "description": "Check a draft",
-      "prompt": "Preflight this synthetic receipt draft with only receipt_id dr_example and spec_version 1.0. Report missing fields.",
+      "prompt": "Preflight this synthetic receipt draft with only receipt_id dr_example1 and spec_version 1.0. Report missing fields.",
       "tools_triggered": "summit_public_capabilities, summit_decision_receipt_object_draft_preflight",
       "expected_behavior": "Report failed schema and missing sections. Do not invent fields."
     },

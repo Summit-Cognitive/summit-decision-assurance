@@ -8,7 +8,7 @@ import client_check as cli
 
 NAME = "summit-decision-assurance"
 FORMATS = {"claude": "claude", "codex": "openai", "copilot": "portable", "gemini": "gemini"}
-PINNED = {'claude-0.1.0.zip': '7024389d8ca98cc2b448987b6ae0fe8b1eeaebce1cf3eaec695a630484be291c', 'gemini-0.1.0.zip': '4a1ac9e62b1225958627b5ea5576cbe8ce9fdff7b6454632376c6126716f147e', 'openai-0.1.0.zip': 'dba1337099f562df118737f8b1d98302c42de57214fbffb5d738f9fbe4df4f59', 'portable-0.1.0.zip': '2ac1681b33f1bfd4b8508169d9b9918d177331ba5d0dc5534a6a46a802ca3005'}
+PINNED = {'claude-0.1.0.zip': '7024389d8ca98cc2b448987b6ae0fe8b1eeaebce1cf3eaec695a630484be291c', 'gemini-0.1.0.zip': '4a1ac9e62b1225958627b5ea5576cbe8ce9fdff7b6454632376c6126716f147e', 'openai-0.1.0.zip': '7ebc201586d353a00923409cdc0763904f3b76ea96e388e021dc0e2bcb2ff002', 'portable-0.1.0.zip': '2ac1681b33f1bfd4b8508169d9b9918d177331ba5d0dc5534a6a46a802ca3005'}
 
 
 def unpack(client, source, target):

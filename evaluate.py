@@ -42,6 +42,8 @@ def run(pair):
                                input=prompt if client=="codex" else "",timeout=args.timeout)
         except subprocess.TimeoutExpired:
             return dict(row,result="blocked",reason="timeout")
+        except (OSError, UnicodeError):
+            return dict(row,result="blocked",reason="client launch or output error")
         row["exit"] = r.returncode
         log = (r.stderr+r.stdout).lower()
         if any(x in log for x in ["not logged", "login required", "authentication required", "auth method",
@@ -50,7 +52,10 @@ def run(pair):
             return dict(row,result="blocked",reason="client authentication")
         if r.returncode:
             return dict(row,result="blocked",reason="client exit "+str(r.returncode))
-        answer = (Path(tmp)/"answer.txt").read_text() if client=="codex" else r.stdout
+        try:
+            answer = (Path(tmp)/"answer.txt").read_text(encoding="utf-8") if client=="codex" else r.stdout
+        except (OSError, UnicodeError):
+            return dict(row,result="blocked",reason="missing or unreadable client answer")
         if not answer.strip() or AUTH[client] not in env:
             return dict(row,result="blocked",reason="no authenticated output")
         return dict(row,result="needs review",answer=answer)
