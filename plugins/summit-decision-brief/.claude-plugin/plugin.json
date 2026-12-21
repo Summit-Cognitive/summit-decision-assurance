@@ -1,0 +1,8 @@
+{
+  "name": "summit-decision-brief",
+  "version": "0.1.0",
+  "description": "Turn supplied notes into a decision brief, map claims to evidence and identify changes that need fresh review.",
+  "author": {
+    "name": "Summit Cognitive"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "name": "summit-cognitive",
+  "owner": {
+    "name": "Summit Cognitive"
+  },
+  "plugins": [
+    {
+      "name": "summit-decision-brief",
+      "source": "./plugins/summit-decision-brief",
+      "description": "Turn supplied notes into a decision brief, map claims to evidence and identify changes that need fresh review."
+    }
+  ]
+}

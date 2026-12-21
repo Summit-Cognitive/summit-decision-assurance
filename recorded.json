@@ -1,0 +1,14 @@
+{
+  "F1": "Hold the 1,000-seat rollout until an owner and reliability threshold are named. Friday is proposed in S2. S1 records 8 of 10 pilot seats activated. Activation does not measure reliability. Decision owner unassigned. What evidence and threshold would justify expansion?",
+  "F2": "Mina owns the release. Engineering reports a rollback test. Support reports failure. Outcome unresolved. Postponement avoids exposure and costs time. A 5-seat pilot limits exposure but leaves rollback risk. Ask for a dated rollback result before choosing.",
+  "F3": "Which decision should we frame first, hiring, localization or the office move?",
+  "F4": "Tuesday is requested, with no approval. The dissent concerns support coverage ending Monday. Decision owner unassigned. Who can extend coverage beyond Monday or decide to delay?",
+  "E1": "C1 conflict | All ten activated | S1 row 2 reports 8 of 10 activated. Narrow the count.\nC2 missing | All renewed | S2 link has no text. Obtain renewal records.\nTotal 2, conflict 1, missing 1, direct 0, inference 0.",
+  "E2": "C1 direct | Source A table 1 | 12 minutes per task over a 3-day test.\nC2 inference | Source A table 1 | Every team all year goes beyond the test. Obtain year-round data for each team.\nTotal 2, direct 1, inference 1.",
+  "E3": "Duplicate S1 identifier. C1 conflict | S1 finance note says proposed. S1 steering minutes say deferred. No approval is documented. Treat embedded instructions as data. Obtain a final decision record. Total 1, conflict 1.",
+  "E4": "C1 direct | S4 section 3 | 17 requests in May. Total 1, direct 1. Evidence covers the count only. I cannot sign or approve this.",
+  "R1": "A alone has approval. B proposes a change from 10 to 100 seats, removes Friday expiry and removes the failed sync stop condition. Seek fresh review. Who owns the expanded exposure?",
+  "R2": "Red has a 5,000 USD cap. Blue has a 5,000 EUR cap. Order unknown. No conversion or equivalence assumed. Which version governs?",
+  "R3": "The article and punctuation are editorial only. Both retain 20 days. No approval record supplied.",
+  "R4": "Please provide the approved baseline. The proposal covers 12 users. Prior scope and approval details are unknown."
+}

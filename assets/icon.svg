@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+  <title id="title">Summit Decision Assurance</title>
+  <desc id="desc">A white mountain and assurance check on a deep blue rounded square.</desc>
+  <defs>
+    <linearGradient id="background" x1="64" y1="48" x2="448" y2="464" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#173B66"/>
+      <stop offset="1" stop-color="#0A223D"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="104" fill="url(#background)"/>
+  <path d="M92 344 218 142l66 104 42-62 94 160H92Z" fill="#F6FAFD"/>
+  <path d="m180 344 78-123 39 62 29-43 61 104H180Z" fill="#7ED6C7"/>
+  <circle cx="378" cy="122" r="62" fill="#F6FAFD"/>
+  <path d="m348 122 20 21 41-46" fill="none" stroke="#12806F" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M116 390h280" stroke="#7ED6C7" stroke-width="18" stroke-linecap="round"/>
+</svg>

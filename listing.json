@@ -1,0 +1,40 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "summit-decision-assurance",
+  "description": "Check public or synthetic decision drafts and flag missing sources, limitations and human review.",
+  "author": {
+    "name": "Summit Cognitive"
+  },
+  "homepage": "https://github.com/Summit-Cognitive/summit-decision-assurance",
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Summit Decision Assurance",
+        "shortDescription": "Find gaps in decision records",
+        "longDescription": "Check public or synthetic receipt drafts and find missing sources, limitations and human review declarations. This preview requires approved Hyperagent access and operator consent. Read-only checks cannot establish source truth, signature validity, policy compliance or legal admissibility.",
+        "developerName": "Summit Cognitive",
+        "category": "Developer Tools",
+        "capabilities": [
+          "Check receipt drafts",
+          "Check source declarations",
+          "Prepare human review"
+        ],
+        "websiteURL": "https://github.com/Summit-Cognitive/summit-decision-assurance",
+        "defaultPrompt": [
+          "Show the limits of Summit\u2019s public checks.",
+          "Check my synthetic receipt draft.",
+          "Find gaps in my synthetic claim declarations."
+        ],
+        "brandColor": "#173B66",
+        "composerIcon": "./assets/icon.svg",
+        "logo": "./assets/icon.svg"
+      },
+      "review": {
+        "commerce": false
+      },
+      "publication": {
+        "release_notes": "Initial preview with receipt preflight, declaration checks and release review."
+      }
+    }
+  }
+}
